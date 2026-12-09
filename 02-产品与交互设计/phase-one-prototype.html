@@ -1,0 +1,345 @@
+<div id="ai-calendar-prototype">
+  <div class="proto-toolbar">
+    <span>一阶段交互原型</span>
+    <div class="proto-modes" aria-label="预览端">
+      <button type="button" data-mode="desktop" aria-pressed="true">桌面 Web</button>
+      <button type="button" data-mode="mobile" aria-pressed="false">移动 H5</button>
+    </div>
+  </div>
+  <section class="proto-product" aria-label="AI 日历原型">
+    <header class="proto-header"><span class="proto-mark" aria-hidden="true"><i data-lucide="calendar-days"></i></span><strong>AI 日历</strong><small>示例数据</small></header>
+    <div class="proto-body">
+      <section class="proto-agenda" aria-label="月历">
+        <div class="proto-calendar-heading">
+          <div class="proto-month-title">
+            <h2 id="proto-month" aria-live="polite"></h2>
+            <span class="proto-sprig" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+          <div class="proto-actions">
+            <button type="button" id="proto-prev" aria-label="上一月">‹</button>
+            <button type="button" id="proto-today">今天</button>
+            <button type="button" id="proto-next" aria-label="下一月">›</button>
+          </div>
+        </div>
+        <div class="proto-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="proto-grid" class="proto-grid" aria-label="日期"></div>
+        <div id="proto-agenda" class="proto-day-detail" aria-live="polite"></div>
+      </section>
+      <section class="proto-compose" aria-label="与日历助手对话">
+        <div class="proto-chat-heading">
+          <span class="proto-mark" aria-hidden="true">✦</span><h3>日历助手</h3>
+          <span class="proto-sprig proto-corner-sprig" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
+        <ol class="proto-steps" aria-label="操作流程">
+          <li data-step="input" aria-current="step">输入</li>
+          <li data-step="question">补充</li>
+          <li data-step="draft">草案</li>
+          <li data-step="saved">写入</li>
+        </ol>
+        <div id="proto-screen" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+</div>
+<style>
+  #ai-calendar-prototype {
+    color-scheme: light dark;
+    --paper: light-dark(#fffdf6, #18241e);
+    --pane: light-dark(#edf6ef, #1d2d24);
+    --sage: light-dark(#e3eee1, #273b2f);
+    --ink: light-dark(#22372a, #edf4eb);
+    --dim: light-dark(#506456, #b7caba);
+    --line: light-dark(#cbd9ca, #3d5647);
+    --action: light-dark(#234c37, #b4d8ba);
+    --action-text: light-dark(#fffdf6, #193124);
+    --meeting: light-dark(#dce8d9, #344f3d);
+    --meeting-text: light-dark(#274732, #e1f1df);
+    --personal: light-dark(#e6f3ea, #253d32);
+    --personal-text: light-dark(#305642, #c6e6d3);
+    --leaf-line: light-dark(#77967b, #92b399);
+    --leaf-fill: light-dark(#e3efdc, #314d39);
+    --petal: light-dark(#9bb69b, #698c72);
+    --warn: light-dark(#8a401c, #ffc09f);
+    font: 400 14px/1.55 system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+  }
+  #ai-calendar-prototype * { box-sizing: border-box; }
+  #ai-calendar-prototype :is(h2,h3,p,ol) { margin: 0; }
+  #ai-calendar-prototype h2 { font: 600 24px/1.3 ui-serif, "Songti SC", "Noto Serif CJK SC", serif; }
+  #ai-calendar-prototype h3 { font-size: 16px; }
+  #ai-calendar-prototype :is(button,input,textarea) { font: inherit; color: inherit; }
+  #ai-calendar-prototype button { min-height: 36px; border: 1px solid var(--line); border-radius: 11px; padding: 5px 11px; background: var(--paper); }
+  #ai-calendar-prototype button:focus-visible, #ai-calendar-prototype :is(input,textarea):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  #ai-calendar-prototype button[disabled] { opacity: .55; }
+  #ai-calendar-prototype button.proto-primary, #ai-calendar-prototype button[aria-pressed=true] { background: var(--action); color: var(--action-text); border-color: var(--action); }
+  #ai-calendar-prototype .proto-toolbar, #ai-calendar-prototype .proto-header { display: flex; align-items: center; gap: 10px; }
+  #ai-calendar-prototype .proto-toolbar { justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; }
+  #ai-calendar-prototype .proto-modes, #ai-calendar-prototype .proto-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  #ai-calendar-prototype .proto-product { border: 1px solid var(--line); border-radius: 22px; background: var(--paper); margin-inline: auto; }
+  #ai-calendar-prototype .proto-header { padding: 13px 22px; border-bottom: 1px solid var(--line); border-radius: 22px 22px 0 0; background: linear-gradient(105deg, var(--pane), var(--paper) 63%); }
+  #ai-calendar-prototype .proto-header small { margin-inline-start: auto; color: var(--dim); }
+  #ai-calendar-prototype .proto-mark { display: grid; place-items: center; width: 28px; height: 28px; background: var(--action); color: var(--action-text); border-radius: 8px; }
+  #ai-calendar-prototype .proto-mark svg { width: 16px; height: 16px; }
+  #ai-calendar-prototype :is(.proto-compose,.proto-agenda) { min-width: 0; padding: 20px 22px; }
+  #ai-calendar-prototype .proto-calendar-heading, #ai-calendar-prototype .proto-chat-heading { display: flex; align-items: center; gap: 10px; }
+  #ai-calendar-prototype .proto-calendar-heading { justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; }
+  #ai-calendar-prototype .proto-month-title { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  #ai-calendar-prototype .proto-sprig { display: block; position: relative; flex: 0 0 39px; width: 39px; height: 29px; pointer-events: none; }
+  #ai-calendar-prototype .proto-sprig::before {
+    content: ""; position: absolute; inset: 3px 7px 3px 14px;
+    border-left: 1px solid var(--leaf-line); border-radius: 78% 0 0 0; transform: rotate(33deg);
+  }
+  #ai-calendar-prototype .proto-sprig span {
+    position: absolute; width: 13px; height: 7px; border: 1px solid var(--leaf-line);
+    border-radius: 80% 0 80% 0; background: var(--leaf-fill);
+  }
+  #ai-calendar-prototype .proto-sprig span::after {
+    content: ""; position: absolute; inset: 2px 2px auto 1px; border-top: 1px solid var(--leaf-line); transform: rotate(-14deg); opacity: .65;
+  }
+  #ai-calendar-prototype .proto-sprig span:nth-child(1) { inset: 3px auto auto 20px; transform: rotate(-24deg); }
+  #ai-calendar-prototype .proto-sprig span:nth-child(2) { inset: 11px auto auto 9px; transform: rotate(62deg); }
+  #ai-calendar-prototype .proto-sprig span:nth-child(3) { inset: 16px auto auto 16px; transform: rotate(4deg); }
+  #ai-calendar-prototype .proto-corner-sprig { margin-inline-start: auto; opacity: .62; transform: rotate(13deg); }
+  #ai-calendar-prototype .proto-corner-sprig::after {
+    content: ""; position: absolute; inset: 2px 1px auto auto; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--petal); box-shadow: 3px 11px 0 -1px var(--petal), -31px 4px 0 -1px var(--petal);
+  }
+  #ai-calendar-prototype #proto-today { border-color: var(--leaf-line); background: var(--sage); color: var(--action); }
+  #ai-calendar-prototype :is(.proto-week,.proto-grid) { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
+  #ai-calendar-prototype .proto-week span { text-align:center; color:var(--dim); padding: 6px 0; }
+  #ai-calendar-prototype .proto-grid { border-inline-start: 1px solid var(--line); border-block-start: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  #ai-calendar-prototype .proto-day { min-width: 0; min-height: 66px; text-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px; border: 0; border-inline-end: 1px solid var(--line); border-block-end: 1px solid var(--line); border-radius: 0; background: var(--paper); }
+  #ai-calendar-prototype .proto-day[aria-pressed=true] { color: var(--action); border-color: var(--line); background: var(--sage); box-shadow: inset 0 0 0 1px var(--action); }
+  #ai-calendar-prototype .proto-day:focus-visible { outline-offset: -3px; }
+  #ai-calendar-prototype .proto-day-num { display: grid; place-items: center; min-inline-size: 22px; min-block-size: 22px; font-variant-numeric: tabular-nums; }
+  #ai-calendar-prototype .proto-day[aria-pressed=true] .proto-day-num { font-weight: 700; }
+  #ai-calendar-prototype .proto-day.is-outside .proto-day-num { color: var(--dim); opacity: .72; }
+  #ai-calendar-prototype .proto-day.is-today .proto-day-num { border-radius: 50%; color: var(--action-text); background: var(--action); }
+  #ai-calendar-prototype .proto-chip { display: block; min-width: 0; max-width: 100%; padding: 2px 6px; border-radius: 6px; background: var(--personal); color: var(--personal-text); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ai-calendar-prototype .proto-chip.is-meeting { background: var(--meeting); color: var(--meeting-text); font-weight: 600; }
+  #ai-calendar-prototype .proto-day-detail { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--dim); }
+  #ai-calendar-prototype .proto-day-detail .proto-chip { max-width: none; white-space: normal; }
+  #ai-calendar-prototype .proto-compose { background: linear-gradient(155deg, var(--pane), var(--paper) 125%); border-top: 1px solid var(--line); border-end-start-radius: 22px; border-end-end-radius: 22px; }
+  #ai-calendar-prototype .proto-chat-heading { margin-bottom: 12px; }
+  #ai-calendar-prototype .proto-steps { list-style: none; padding: 0 0 12px; display: flex; gap: 14px; flex-wrap: wrap; color: var(--dim); }
+  #ai-calendar-prototype .proto-steps [aria-current] { font-weight: 650; color: var(--action); text-decoration: underline; text-underline-offset: 5px; }
+  #ai-calendar-prototype #proto-screen, #ai-calendar-prototype #proto-screen form { display: grid; gap: 12px; }
+  #ai-calendar-prototype label { display: grid; gap: 5px; min-width: 0; }
+  #ai-calendar-prototype :is(input,textarea) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 9px; font-size: 16px; }
+  #ai-calendar-prototype textarea { resize: vertical; }
+  #ai-calendar-prototype .proto-context { color: var(--ink); background: var(--paper); padding: 10px 12px; border-radius: 4px 12px 12px; max-width: 68ch; }
+  #ai-calendar-prototype .proto-user { justify-self: end; border-radius: 12px 4px 12px 12px; color: var(--meeting-text); background: var(--meeting); }
+  #ai-calendar-prototype .proto-event { display: grid; gap: 6px; margin-bottom: 8px; padding: 10px 12px; background: var(--sage); border: 1px solid var(--line); border-radius: 12px; }
+  #ai-calendar-prototype .proto-event p { color: var(--dim); overflow-wrap: anywhere; }
+  #ai-calendar-prototype .proto-time { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  #ai-calendar-prototype .proto-warning { color: var(--warn); }
+  #ai-calendar-prototype[data-device=mobile] .proto-product { max-width: 390px; }
+  #ai-calendar-prototype[data-device=mobile] button { min-height: 44px; }
+  #ai-calendar-prototype[data-device=mobile] .proto-day { min-height: 47px; align-items: center; }
+  #ai-calendar-prototype[data-device=mobile] .proto-day .proto-chip { font-size: 0; padding: 0; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--personal-text); }
+  #ai-calendar-prototype[data-device=mobile] .proto-day .is-meeting { background: var(--meeting-text); }
+  @media (max-width: 540px) {
+    #ai-calendar-prototype :is(.proto-compose,.proto-agenda) { padding-inline: 10px; }
+    #ai-calendar-prototype .proto-day { min-height: 47px; align-items: center; }
+    #ai-calendar-prototype .proto-day .proto-chip { font-size: 0; padding: 0; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--personal-text); }
+    #ai-calendar-prototype .proto-day .is-meeting { background: var(--meeting-text); }
+  }
+  @media (pointer: coarse) { #ai-calendar-prototype button { min-height: 44px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('ai-calendar-prototype');
+  const screen = root.querySelector('#proto-screen');
+  const agenda = root.querySelector('#proto-agenda');
+  const grid = root.querySelector('#proto-grid');
+  const sample = '12 月 2 日下午开产品评审会。到 12 月 11 日前，我想每周安排两次午休散步。';
+  const existing = { title: '设计同步会', day: 2, date: '12 月 2 日', start: '14:00', end: '15:00', meeting: true };
+  const sampleEvents = [
+    existing,
+    { title: '整理本周任务', day: 1, start: '09:30', end: '10:00' },
+    { title: '提交周报', day: 4, start: '16:00', end: '16:30' },
+    { title: '采购食材', day: 6, start: '10:00', end: '11:00' },
+    { title: '阅读', day: 9, start: '20:00', end: '20:30' },
+    { title: '整理书桌', day: 13, start: '16:00', end: '16:30' },
+  ];
+  const today = new Date(2026, 11, 1);
+  let shownMonth = new Date(2026, 11, 1);
+  let selectedDate = new Date(2026, 11, 2);
+  let drafts = [];
+  let saved = [];
+  let phase = 'input';
+  let answerTime = '';
+  const add = (parent, tag, label, cls) => {
+    const element = document.createElement(tag);
+    if (label) element.textContent = label;
+    if (cls) element.className = cls;
+    parent.append(element);
+    return element;
+  };
+  const button = (parent, label, action, primary = false) => {
+    const element = add(parent, 'button', label, primary ? 'proto-primary' : '');
+    element.type = 'button';
+    element.addEventListener('click', action);
+    return element;
+  };
+  const field = (parent, label, type, value) => {
+    const input = add(add(parent, 'label', label), 'input');
+    input.type = type;
+    input.value = value;
+    input.required = true;
+    return input;
+  };
+  const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const timeOf = number => [Math.floor(number / 60), number % 60].map(n => String(n).padStart(2, '0')).join(':');
+  function problem(event) {
+    if (!event.title.trim() || !event.start || !event.end || event.end <= event.start) return '请填写有效标题和起止时间。';
+    if (event.start < '07:00' || event.end > '23:00') return '与睡眠时段 23:00–07:00 重叠。';
+    if (event.date === existing.date && event.start < existing.end && event.end > existing.start) return '与已有「设计同步会」14:00–15:00 重叠。';
+    return '';
+  }
+  const dateLabel = date => (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日';
+  function eventsOn(date) {
+    if (date.getFullYear() !== 2026 || date.getMonth() !== 11) return [];
+    return [...sampleEvents, ...saved].filter(event => event.day === date.getDate()).sort((a,b) => a.start.localeCompare(b.start));
+  }
+  function drawCalendar(focusDay = false) {
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
+    root.querySelector('#proto-month').textContent = year + ' 年 ' + (month + 1) + ' 月';
+    const offset = (shownMonth.getDay() + 6) % 7;
+    const cells = Math.ceil((offset + new Date(year, month + 1, 0).getDate()) / 7) * 7;
+    grid.replaceChildren();
+    for (let index = 0; index < cells; index++) {
+      const date = new Date(year, month, index - offset + 1);
+      const events = eventsOn(date);
+      const day = button(grid, '', () => {
+        selectedDate = date;
+        shownMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+        drawCalendar(true);
+      });
+      day.className = 'proto-day';
+      if (date.getMonth() !== month) day.classList.add('is-outside');
+      if (+date === +today) day.classList.add('is-today');
+      day.setAttribute('aria-pressed', String(+date === +selectedDate));
+      day.setAttribute('aria-label', dateLabel(date) + '，' + events.length + ' 项日程');
+      add(day, 'span', String(date.getDate()), 'proto-day-num');
+      for (const event of events.slice(0, 2)) add(day, 'span', event.start + ' ' + event.title,
+        'proto-chip' + (event.meeting ? ' is-meeting' : ''));
+      if (events.length > 2) add(day, 'small', '+' + (events.length - 2));
+      if (focusDay && +date === +selectedDate) day.focus();
+    }
+    agenda.replaceChildren();
+    add(agenda, 'strong', dateLabel(selectedDate));
+    const items = eventsOn(selectedDate);
+    if (!items.length) add(agenda, 'span', '暂无安排');
+    for (const event of items) add(agenda, 'span', event.start + '–' + event.end + ' ' + event.title,
+      'proto-chip' + (event.meeting ? ' is-meeting' : ''));
+  }
+  function draw() {
+    screen.replaceChildren();
+    for (const step of root.querySelectorAll('[data-step]')) {
+      step.removeAttribute('aria-current');
+      if (step.dataset.step === phase) step.setAttribute('aria-current', 'step');
+    }
+    if (phase === 'input') {
+      add(screen, 'p', '想把哪些安排放进日历？', 'proto-context');
+      const text = add(add(screen, 'label', '输入示例'), 'textarea');
+      text.rows = 3;
+      text.value = sample;
+      text.readOnly = true;
+      button(add(screen, 'div', '', 'proto-actions'), '拆解这段话', () => { phase = 'question'; draw(); screen.querySelector('input').focus(); }, true);
+    }
+    if (phase === 'question') {
+      add(screen, 'p', sample, 'proto-context proto-user');
+      const form = add(screen, 'form');
+      add(form, 'p', '收到。散步计划可以排到 12 月 11 日。产品评审会还需要一个具体开始时间。', 'proto-context');
+      const start = field(form, '12 月 2 日产品评审会几点开始？', 'time', '14:00');
+      const actions = add(form, 'div', '', 'proto-actions');
+      const submit = add(actions, 'button', '生成草案', 'proto-primary');
+      submit.type = 'submit';
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        answerTime = start.value;
+        const endMinutes = minutes(start.value) + 30;
+        drafts = [
+          { title: '产品评审会', day: 2, date: '12 月 2 日', start: start.value, end: timeOf(Math.min(endMinutes, 1439)), meeting: true },
+          ...[2, 4, 8, 10].map(day => ({ title: '午休散步', day, date: '12 月 ' + day + ' 日', start: '12:30', end: '12:50' })),
+        ];
+        phase = 'draft';
+        draw();
+      });
+    }
+    if (phase === 'draft') {
+      add(screen, 'p', '评审会 ' + answerTime + ' 开始。', 'proto-context proto-user');
+      add(screen, 'p', '我把评审会和散步排成了下面的草案。散步每周两次，每次 20 分钟，安排至 12 月 11 日。', 'proto-context');
+      const rows = add(screen, 'div');
+      const footer = add(screen, 'div');
+      const count = add(footer, 'p', '', 'proto-warning');
+      const save = button(add(footer, 'div', '', 'proto-actions'), '确认整套方案并写入日历', () => {
+        if (!drafts.length || drafts.some(problem)) return;
+        saved = drafts.map(event => ({ ...event }));
+        phase = 'saved';
+        shownMonth = new Date(today);
+        selectedDate = new Date(2026, 11, saved[0].day);
+        drawCalendar();
+        draw();
+      }, true);
+      function update() {
+        const blocked = drafts.filter(problem).length;
+        count.textContent = blocked ? '请先处理 ' + blocked + ' 条有冲突或无效的草案。' : drafts.length ? '' : '没有可保存的草案。';
+        save.disabled = !drafts.length || Boolean(blocked);
+      }
+      for (const [index, item] of drafts.entries()) {
+        const row = add(rows, 'div', '', 'proto-event');
+        add(row, 'p', item.date + (item.title === '产品评审会' ? ' · 建议时长 30 分钟' : ' · 建议时段'));
+        const title = field(row, '标题', 'text', item.title);
+        const time = add(row, 'div', '', 'proto-time');
+        const from = field(time, '开始', 'time', item.start);
+        const to = field(time, '结束', 'time', item.end);
+        const status = add(row, 'div', '', 'proto-warning');
+        const actions = add(row, 'div', '', 'proto-actions');
+        const suggestion = button(actions, '改为 15:00–15:30', () => {
+          from.value = '15:00';
+          to.value = '15:30';
+          refresh();
+        });
+        button(actions, '删除', () => { drafts.splice(index, 1); draw(); });
+        function refresh() {
+          Object.assign(item, { title: title.value, start: from.value, end: to.value });
+          const issue = problem(item);
+          status.textContent = issue;
+          suggestion.hidden = !issue.includes('设计同步会');
+          update();
+        }
+        for (const control of [title, from, to]) control.addEventListener('input', refresh);
+        refresh();
+      }
+      update();
+    }
+    if (phase === 'saved') {
+      add(screen, 'p', '确认写入这套安排。', 'proto-context proto-user');
+      add(screen, 'p', saved.length + ' 项安排已写入上方日历。点击有日程的日期可查看详情。', 'proto-context');
+    }
+  }
+  for (const control of root.querySelectorAll('[data-mode]')) {
+    control.addEventListener('click', () => {
+      root.dataset.device = control.dataset.mode;
+      for (const other of root.querySelectorAll('[data-mode]')) other.setAttribute('aria-pressed', String(other === control));
+    });
+  }
+  function switchMonth(delta) {
+    shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + delta, 1);
+    selectedDate = new Date(shownMonth);
+    drawCalendar();
+  }
+  root.querySelector('#proto-prev').addEventListener('click', () => switchMonth(-1));
+  root.querySelector('#proto-next').addEventListener('click', () => switchMonth(1));
+  root.querySelector('#proto-today').addEventListener('click', () => {
+    shownMonth = new Date(today);
+    selectedDate = new Date(today);
+    drawCalendar();
+  });
+  drawCalendar();
+  draw();
+})();
+</script>

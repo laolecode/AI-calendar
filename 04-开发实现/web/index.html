@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf6ef">
+  <title>AI 日历</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="AI 日历首页"><span class="brand-mark" aria-hidden="true">✦</span>AI 日历</a>
+      <button type="button" id="open-settings">偏好设置</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="panel calendar" aria-labelledby="month-label">
+      <div class="month-bar">
+        <div class="month-title">
+          <h1 id="month-label" aria-live="polite"></h1>
+          <span class="sprig" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="month-controls">
+          <button id="prev" type="button" aria-label="上一月">‹</button>
+          <button id="jump-today" type="button">今天</button>
+          <button id="next" type="button" aria-label="下一月">›</button>
+        </div>
+      </div>
+      <div class="month-grid weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div id="month-days" class="month-grid" aria-label="月历日期"></div>
+      <div class="agenda-heading"><h2 id="selected-label"></h2><span class="muted" id="event-count"></span></div>
+      <div id="agenda" aria-labelledby="selected-label"></div>
+      <p id="calendar-feedback" class="feedback" role="status" hidden></p>
+    </section>
+    <section class="panel composer" aria-labelledby="composer-title">
+      <div class="section-heading chat-heading">
+        <div class="chat-title"><span class="assistant-mark" aria-hidden="true">✦</span><h2 id="composer-title">日历助手</h2></div>
+        <span id="model-status" class="model-status" hidden></span>
+        <span class="sprig corner-sprig" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <section id="adjustment" class="adjustment" aria-labelledby="adjustment-heading" hidden>
+        <h3 id="adjustment-heading">改期建议</h3>
+        <p id="adjustment-reason"></p>
+        <dl class="change-preview"><div><dt>原时间</dt><dd id="adjustment-before"></dd></div><div><dt>建议时间</dt><dd id="adjustment-after"></dd></div></dl>
+        <div class="actions">
+          <button type="button" id="dismiss-adjustment">暂不调整</button>
+          <button type="button" class="primary" id="apply-adjustment">确认改期</button>
+        </div>
+      </section>
+      <div id="dialogue" class="dialogue" role="log" aria-label="规划对话" hidden></div>
+      <form id="planner">
+        <div id="input-box">
+          <label class="sr-only" for="intent">描述你的安排或目标</label>
+          <textarea id="intent" required maxlength="3200" rows="3" placeholder="例如，明天下午开产品评审会。接下来两周，我想每周安排两次午休散步。"></textarea>
+        </div>
+        <div id="clarification" hidden>
+          <p class="sr-only" id="question"></p>
+          <label for="answer">补充信息</label>
+          <input id="answer" aria-describedby="question" maxlength="750" placeholder="例如，下午 3 点开始">
+        </div>
+        <div class="actions planner-actions">
+          <button class="quiet" type="button" id="sample">填入示例</button>
+          <button class="quiet" type="button" id="revise-input" hidden>修改原输入</button>
+          <button class="primary" id="generate" type="submit">生成草案</button>
+        </div>
+      </form>
+      <p id="feedback" role="status" class="feedback" hidden></p>
+      <div id="draft-section" hidden>
+        <div class="section-heading"><h3 id="draft-heading" tabindex="-1">待确认草案</h3><span id="draft-count" class="muted"></span></div>
+        <p id="summary" class="summary" hidden></p>
+        <div id="unplaced" class="summary" hidden>
+          <strong>这些行动还没有可用时段</strong>
+          <ul id="unplaced-list"></ul>
+          <label class="check" id="partial-label"><input id="accept-partial" type="checkbox">我确认只保存已安排的条目</label>
+          <p>也可以修改原输入中的期限或频率后重新生成。</p>
+        </div>
+        <div id="draft-list"></div>
+        <p id="draft-problems" class="error" role="status" hidden></p>
+        <div class="actions draft-actions">
+          <button id="discard" class="quiet" type="button">清空草案</button>
+          <button id="save" class="primary" type="button">确认并写入日历</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="preferences">
+      <div class="section-heading"><h2 id="settings-title">偏好设置</h2><button type="button" id="close-settings">关闭</button></div>
+      <div class="time-pair"><label>工作开始<input name="workStart" type="time"></label><label>工作结束<input name="workEnd" type="time"></label></div>
+      <div class="time-pair"><label>睡眠开始<input name="sleepStart" type="time"></label><label>睡眠结束<input name="sleepEnd" type="time"></label></div>
+      <label>运动偏好<input name="exercise" maxlength="160" placeholder="例如，午饭后散步"></label>
+      <p id="settings-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button class="primary" id="save-preferences" type="submit">保存偏好</button></div>
+    </form>
+  </dialog>
+  <dialog id="event-editor" aria-labelledby="event-editor-title">
+    <form id="event-form">
+      <div class="section-heading"><h2 id="event-editor-title">编辑日程</h2><button type="button" id="close-event">关闭</button></div>
+      <label>标题<input name="title" maxlength="180" required></label>
+      <div class="time-pair"><label>开始<input name="start" type="datetime-local" required></label><label>结束<input name="end" type="datetime-local" required></label></div>
+      <p id="event-error" class="error" role="alert" hidden></p>
+      <div class="actions edit-actions">
+        <button type="button" class="danger quiet" id="request-delete">删除日程</button>
+        <button type="submit" class="primary" id="save-event">保存修改</button>
+      </div>
+      <div id="delete-confirmation" class="summary" hidden>
+        <p id="delete-message"></p>
+        <div class="actions">
+          <button type="button" id="cancel-delete">取消</button>
+          <button type="button" id="confirm-delete" class="danger">确认删除</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
