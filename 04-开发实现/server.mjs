@@ -139,15 +139,23 @@ async function plan(req, res) {
   }
 }
 
+// 允许的主机名：本机调试地址 + 生产域名（PUBLIC_HOST 环境变量，反向代理部署时设置）
+const allowedHosts = new Set(['127.0.0.1:' + port, 'localhost:' + port]);
+if (process.env.PUBLIC_HOST) allowedHosts.add(process.env.PUBLIC_HOST);
+
 createServer(async (req, res) => {
-  if (req.headers.host !== '127.0.0.1:' + port && req.headers.host !== 'localhost:' + port) {
+  if (!allowedHosts.has(req.headers.host)) {
     return json(res, 403, { error: '请通过本机地址访问。' });
   }
   const path = new URL(req.url, 'http://localhost').pathname;
   if (path === '/api/status' && req.method === 'GET') return json(res, 200, { configured });
   if (path === '/api/plan' && req.method === 'POST') {
-    if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) {
-      return json(res, 403, { error: '请求来源无效。' });
+    // Origin 校验：允许 http/https 下所有白名单主机
+    const origin = req.headers.origin;
+    if (origin) {
+      let originOk = false;
+      try { originOk = allowedHosts.has(new URL(origin).host); } catch { /* 非法 Origin 视为不通过 */ }
+      if (!originOk) return json(res, 403, { error: '请求来源无效。' });
     }
     try {
       return await plan(req, res);
